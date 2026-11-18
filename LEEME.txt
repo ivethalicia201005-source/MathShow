@@ -1,0 +1,36 @@
+MATH SHOW - INSTRUCCIONES
+
+REQUISITOS
+- Python 3 instalado en la computadora.
+- Computadora y tres celulares conectados a la misma red Wi-Fi.
+- Proyector conectado a la computadora.
+
+INICIO
+1. Descomprime la carpeta MathShow_Expo.
+2. Abre la carpeta.
+3. En la barra de direcciones del Explorador escribe cmd y presiona Enter.
+4. Ejecuta: py server.py
+   Si no funciona: python server.py
+5. En la computadora abre http://localhost:8000
+6. En los celulares abre la dirección que aparece en la ventana de Python, agregando /control.
+   Ejemplo: http://192.168.1.25:8000/control
+   Usa la dirección real que aparezca.
+7. Pulsa F11 para proyectar a pantalla completa.
+
+FLUJO DE LA EXPOSICIÓN
+1. Comenzar la clase express.
+2. Explicar los cinco temas y sus post-its.
+3. Resolver la pregunta de entrenamiento.
+4. Iniciar el concurso.
+5. En cada ronda, el presentador pulsa ABRIR RESPUESTAS.
+6. Cada celular elige una opción.
+7. Pulsa REVELAR Y SUMAR PUNTOS.
+8. Pulsa SIGUIENTE RONDA.
+9. Al final, pulsa VER RESULTADOS FINALES.
+
+NOTAS
+- Los temas y preguntas están escritos en index.html, dentro de las listas lessons y questions.
+- La versión inicial usa arte vectorial SVG propio en assets/ y animaciones CSS.
+- La pantalla del concurso usa tres celulares (uno por equipo). Los alumnos del equipo conversan y el representante registra la respuesta.
+- Prueba la conexión en la misma red antes del evento. Algunas redes escolares aíslan los dispositivos.
+- No cierres server.py durante la exposición.

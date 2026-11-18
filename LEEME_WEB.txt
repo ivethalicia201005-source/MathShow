@@ -1,0 +1,40 @@
+MATH SHOW ONLINE
+
+Esta version conserva las lecciones, ejemplos, post-its y preguntas del proyecto original.
+Ahora usa salas de 6 digitos y sincroniza las respuestas por internet.
+
+PARA PROBAR EN TU COMPUTADORA
+1. Instala Node.js LTS (no Python).
+2. Abre la carpeta MathShow_Web.
+3. En la barra de direcciones del Explorador escribe cmd y presiona Enter.
+4. Ejecuta: npm install
+5. Ejecuta: npm start
+6. Abre http://localhost:3000 en la computadora (pantalla del profesor).
+7. La pantalla mostrara un codigo de 6 digitos.
+8. En los celulares abre http://DIRECCION-PUBLICA/control y escribe el codigo.
+
+IMPORTANTE: localhost solo sirve para probar en la misma computadora/red local.
+Para que los alumnos entren desde sus propios datos moviles, hay que publicar esta carpeta
+en un servicio de alojamiento Node.js que admita WebSockets (por ejemplo Render).
+La publicacion requiere crear una cuenta y conectar este proyecto; no existe un enlace publico
+automatico hasta completar ese paso.
+
+PUBLICAR EN RENDER
+1. Sube el contenido de esta carpeta a un repositorio GitHub.
+2. En Render crea un servicio Web Service y conecta ese repositorio.
+3. Build Command: npm install
+4. Start Command: npm start
+5. Espera a que Render indique que el servicio esta activo.
+6. Comparte el enlace HTTPS de Render:
+   - Profesor: https://TU-SITIO.onrender.com/
+   - Alumnos: https://TU-SITIO.onrender.com/control
+7. El profesor abre su pagina y comparte el codigo de 6 digitos proyectado.
+
+NOTAS
+- La computadora del profesor no necesita Python.
+- La pagina publicada necesita internet para todos los dispositivos.
+- El servicio gratuito puede tardar en despertar si lleva tiempo sin uso; abre y prueba el sitio
+  antes de la exposicion.
+- La sala se mantiene mientras el profesor tenga abierta la pagina. Si el profesor cierra la
+  pagina o el servidor se reinicia, la sala se pierde.
+- Prueba con los tres celulares antes del dia de la exposicion.
