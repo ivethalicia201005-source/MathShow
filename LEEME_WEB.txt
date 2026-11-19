@@ -1,40 +1,41 @@
-MATH SHOW ONLINE
+MATH SHOW ONLINE - VERSION ACTUALIZADA
 
-Esta version conserva las lecciones, ejemplos, post-its y preguntas del proyecto original.
-Ahora usa salas de 6 digitos y sincroniza las respuestas por internet.
+RUTAS
+- / : pantalla del profesor y concurso por equipos.
+- /control : acceso de celulares al concurso.
+- /reto : reto individual de cinco minutos.
+- /resultados : página independiente con el podio de los tres mejores: "MÁS ÁGILES DEL CETIS 80".
 
-PARA PROBAR EN TU COMPUTADORA
-1. Instala Node.js LTS (no Python).
-2. Abre la carpeta MathShow_Web.
-3. En la barra de direcciones del Explorador escribe cmd y presiona Enter.
-4. Ejecuta: npm install
-5. Ejecuta: npm start
-6. Abre http://localhost:3000 en la computadora (pantalla del profesor).
-7. La pantalla mostrara un codigo de 6 digitos.
-8. En los celulares abre http://DIRECCION-PUBLICA/control y escribe el codigo.
+CONCURSO POR EQUIPOS
+- Se conservan los equipos Rosa, Azul y Dorado.
+- Se permiten varios celulares conectados al mismo equipo; no hay un límite fijo en el código.
+- En cada ronda, el primer celular que envía una respuesta registra la respuesta de ese equipo.
+- El primer equipo que responde correctamente gana 100 puntos al revelar la respuesta.
 
-IMPORTANTE: localhost solo sirve para probar en la misma computadora/red local.
-Para que los alumnos entren desde sus propios datos moviles, hay que publicar esta carpeta
-en un servicio de alojamiento Node.js que admita WebSockets (por ejemplo Render).
-La publicacion requiere crear una cuenta y conectar este proyecto; no existe un enlace publico
-automatico hasta completar ese paso.
+RETO INDIVIDUAL
+- Cada participante entra con apodo, grado y grupo; no usar nombres completos ni datos personales.
+- Cada reto dura cinco minutos.
+- Los problemas aumentan de nivel conforme se responden correctamente.
+- Se guardan los resultados de todos los participantes. La página /resultados muestra solamente los tres primeros lugares, ordenados por mayor cantidad de ecuaciones correctas; en empate, por menor tiempo promedio.
 
 PUBLICAR EN RENDER
-1. Sube el contenido de esta carpeta a un repositorio GitHub.
-2. En Render crea un servicio Web Service y conecta ese repositorio.
-3. Build Command: npm install
-4. Start Command: npm start
-5. Espera a que Render indique que el servicio esta activo.
-6. Comparte el enlace HTTPS de Render:
-   - Profesor: https://TU-SITIO.onrender.com/
-   - Alumnos: https://TU-SITIO.onrender.com/control
-7. El profesor abre su pagina y comparte el codigo de 6 digitos proyectado.
+- Build Command: npm install
+- Start Command: npm start
+- Mantén el mismo Web Service y el mismo repositorio GitHub para conservar el dominio actual.
+- Sube el contenido de esta carpeta a la raíz del repositorio (index.html, server.js, package.json, package-lock.json, assets y archivos LEEME).
+- No subas node_modules.
 
-NOTAS
-- La computadora del profesor no necesita Python.
-- La pagina publicada necesita internet para todos los dispositivos.
-- El servicio gratuito puede tardar en despertar si lleva tiempo sin uso; abre y prueba el sitio
-  antes de la exposicion.
-- La sala se mantiene mientras el profesor tenga abierta la pagina. Si el profesor cierra la
-  pagina o el servidor se reinicia, la sala se pierde.
-- Prueba con los tres celulares antes del dia de la exposicion.
+IMPORTANTE SOBRE LA CLASIFICACIÓN PERSISTENTE
+El servidor guarda los resultados en leaderboard.json. En una computadora local, el archivo permanece en la carpeta del proyecto.
+Para que los resultados sobrevivan reinicios y nuevos despliegues en Render, el servicio necesita un Persistent Disk montado en /var/data y la variable de entorno DATA_DIR=/var/data.
+En el panel de Render: servicio MathShow > Disks > Add Disk; Mount Path: /var/data. Render puede cobrar por el disco y los Persistent Disks no están disponibles en todos los planes. Si no agregas un disco persistente, el archivo puede perderse al reiniciar o volver a desplegar el servicio.
+
+PRUEBA ANTES DE LA EXPOSICIÓN
+1. Abre la página del profesor y espera el código de seis dígitos.
+2. Abre /control en varios celulares, escribe el mismo código y elige el mismo equipo para comprobar que se permiten varios.
+3. Prueba los tres equipos y confirma que el primer equipo correcto recibe 100 puntos.
+4. Abre /reto en varios celulares y completa una sesión de cinco minutos.
+5. Abre /resultados y confirma que se muestra el podio.
+6. Si configuraste Persistent Disk, registra un resultado de prueba, reinicia el servicio y confirma que el resultado sigue apareciendo.
+
+El servicio gratuito de Render puede tardar en despertar tras un periodo de inactividad. Abre y prueba la página antes de la exposición. Mantén abierta la pantalla del profesor durante el concurso: si el profesor cierra la página, la sala activa se cierra.

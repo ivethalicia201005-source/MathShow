@@ -1,0 +1,21 @@
+PAQUETE ACTUALIZADO MATH SHOW - PUBLICACIÓN
+
+Este proyecto usa Node.js y WebSockets.
+Build Command: npm install
+Start Command: npm start
+
+Rutas:
+/ = profesor
+/control = celulares del concurso
+/reto = reto individual de cinco minutos
+/resultados = podio "MÁS ÁGILES DEL CETIS 80" (solo tres lugares)
+
+Cambios incluidos:
+- Varios celulares pueden unirse al mismo equipo (Rosa, Azul o Dorado), sin límite fijo configurado.
+- El primer celular que responde registra la respuesta del equipo; el primer equipo correcto obtiene 100 puntos al revelar.
+- El reto individual guarda los resultados de todos los participantes.
+- La página de resultados presenta únicamente el podio de los tres mejores por cantidad de respuestas correctas; desempate por menor tiempo promedio.
+
+Para conservar los resultados después de reinicios/despliegues en Render, agrega un Persistent Disk montado en /var/data y define DATA_DIR=/var/data en Environment. Sin ese disco, el archivo de resultados puede perderse al reiniciar o desplegar. Revisa el costo y disponibilidad del disco en tu plan de Render.
+
+No subas node_modules. Actualiza el repositorio existente; no crees otro Web Service si quieres conservar el mismo enlace.
