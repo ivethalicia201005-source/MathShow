@@ -11,6 +11,9 @@ Rutas:
 /resultados = podio "MÁS ÁGILES DEL CETIS 80" (solo tres lugares)
 
 Cambios incluidos:
+- Reparado el paso de la última lección a la pregunta de entrenamiento.
+- Música original estilo videojuego retro en el concurso y en el reto individual, con control para silenciarla.
+- Aplausos y fanfarria para el primer equipo correcto; melodía de derrota al revelar rondas con equipos rezagados.
 - Varios celulares pueden unirse al mismo equipo (Rosa, Azul o Dorado), sin límite fijo configurado.
 - El primer celular que responde registra la respuesta del equipo; el primer equipo correcto obtiene 100 puntos al revelar.
 - El reto individual guarda los resultados de todos los participantes.

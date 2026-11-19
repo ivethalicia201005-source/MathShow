@@ -6,6 +6,11 @@ RUTAS
 - /reto : reto individual de cinco minutos.
 - /resultados : página independiente con el podio de los tres mejores: "MÁS ÁGILES DEL CETIS 80".
 
+SONIDO Y MÚSICA
+- La música original estilo videojuego retro comienza al iniciar la clase express y también al iniciar el reto individual.
+- El botón SONIDO permite activar o silenciar música y efectos.
+- En el concurso, la primera respuesta correcta activa aplausos y fanfarria; al revelar la ronda, si hay equipos con menos puntos que el líder, suena una melodía de derrota.
+
 CONCURSO POR EQUIPOS
 - Se conservan los equipos Rosa, Azul y Dorado.
 - Se permiten varios celulares conectados al mismo equipo; no hay un límite fijo en el código.
@@ -31,10 +36,10 @@ Para que los resultados sobrevivan reinicios y nuevos despliegues en Render, el 
 En el panel de Render: servicio MathShow > Disks > Add Disk; Mount Path: /var/data. Render puede cobrar por el disco y los Persistent Disks no están disponibles en todos los planes. Si no agregas un disco persistente, el archivo puede perderse al reiniciar o volver a desplegar el servicio.
 
 PRUEBA ANTES DE LA EXPOSICIÓN
-1. Abre la página del profesor y espera el código de seis dígitos.
+1. Abre la página del profesor y espera el código de seis dígitos. Pulsa COMENZAR LA CLASE EXPRESS: al terminar las cinco lecciones debe aparecer el ejercicio de entrenamiento y después el concurso. La música comienza tras la primera interacción.
 2. Abre /control en varios celulares, escribe el mismo código y elige el mismo equipo para comprobar que se permiten varios.
 3. Prueba los tres equipos y confirma que el primer equipo correcto recibe 100 puntos.
-4. Abre /reto en varios celulares y completa una sesión de cinco minutos.
+4. Abre /reto en varios celulares y completa una sesión de cinco minutos. Pulsa EMPEZAR MIS 5 MINUTOS para iniciar también la música retro.
 5. Abre /resultados y confirma que se muestra el podio.
 6. Si configuraste Persistent Disk, registra un resultado de prueba, reinicia el servicio y confirma que el resultado sigue apareciendo.
 
