@@ -131,13 +131,28 @@ io.on("connection", socket => {
     sendState(String(room));
   });
 
-  socket.on("openAnswers", ({ room }) => {
-    const r = rooms.get(String(room));
-    if (!r || r.hostId !== socket.id || r.raceWinner !== null || r.revealed) return;
+  socket.on("openAnswers", ({ room } = {}) => {
+    const code = String(room || "");
+    const r = rooms.get(code);
+
+    if (!r) {
+      socket.emit("openAnswersAck", { ok: false, message: "La sala ya no existe. Crea una nueva sala." });
+      return;
+    }
+    if (r.hostId !== socket.id) {
+      socket.emit("openAnswersAck", { ok: false, message: "No se reconoce al presentador de esta sala." });
+      return;
+    }
+    if (r.raceWinner !== null || r.revealed) {
+      socket.emit("openAnswersAck", { ok: false, message: "Esta ronda ya terminó. Inicia la siguiente ronda." });
+      return;
+    }
+
     r.answers = [null, null, null];
     r.open = true;
     r.revealed = false;
-    sendState(String(room));
+    sendState(code);
+    socket.emit("openAnswersAck", { ok: true, message: "El servidor abrió las respuestas." });
   });
 
   socket.on("answer", ({ room, team, answer }) => {

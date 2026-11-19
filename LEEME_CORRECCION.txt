@@ -1,0 +1,17 @@
+CORRECCIÓN DE MATH SHOW – RESPUESTAS EN LOS CELULARES
+
+Esta carpeta contiene el proyecto completo, conservando la música, efectos, equipos, reto individual, clasificación y recursos originales.
+
+CAMBIO REALIZADO:
+- El servidor ahora envía una confirmación cuando recibe la orden de abrir respuestas.
+- La laptop muestra si el servidor aceptó o rechazó la orden, en lugar de anunciar éxito antes de recibirla.
+- Si hay un problema con la sala, se muestra un mensaje explicativo.
+
+PARA PUBLICAR:
+1. Descomprime este ZIP.
+2. En Render, actualiza el servicio usando el contenido de la carpeta MathShow_Web, manteniendo la estructura de archivos y la carpeta assets.
+3. Espera a que termine el despliegue.
+4. Recarga la página de la laptop y los celulares. Crea una sala nueva y vuelve a unir los celulares con el nuevo código.
+
+IMPORTANTE:
+Esta corrección agrega confirmación y diagnóstico; no se ha podido probar contra tu servicio de Render en vivo. Si la laptop confirma que el servidor abrió las respuestas pero los celulares siguen sin habilitarse, el siguiente paso será revisar la conexión Socket.IO del despliegue.

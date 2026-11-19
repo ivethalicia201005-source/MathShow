@@ -88,7 +88,12 @@ function nextPractice(){questions=buildQuestions();qI=0;show("game");renderGame(
 function renderGame(){let q=questions[qI];winSoundPlayed=false;loseSoundPlayed=false;answers=[null,null,null];revealed=false;opened=false;$("roundLabel").textContent=`RONDA ${qI+1} DE ${questions.length} · NIVEL ${q.difficulty}`;$("progress").style.width=(qI/questions.length*100)+"%";$("gameTopic").textContent=q.topic;$("gameQuestion").textContent=q.q;$("gameExplain").textContent="¡Equipos, discutan su respuesta! El presentador abrirá los controles cuando todos estén listos.";$("gameExample").textContent="Seleccionen A, B, C, D o E desde su celular.";$("gameTip").textContent="PISTA: recuerden los post-its de la clase express.";$("gameOptions").innerHTML="";q.o.forEach((v,i)=>{let b=document.createElement("button");b.className="opt";b.textContent=String.fromCharCode(65+i)+") "+v;$("gameOptions").appendChild(b)});$("stageQuestion").textContent="¡RONDA "+(qI+1)+"!";$("gameFeedback").textContent="Esperando que el presentador abra las respuestas…";draw();if(!mode)socket.emit("roundStart",{room:roomCode,correct:q.a})}
 function joinRoom(){let code=$("roomInput").value.trim();if(!/^\d{6}$/.test(code)){$("phoneMsg").textContent="Escribe un código válido de 6 números.";return}roomCode=code;socket.emit("joinRoom",{room:roomCode,team:+$("team").value})}
 async function send(i){if(!roomCode)return;tone(540,.06);socket.emit("answer",{room:roomCode,team:+$("team").value,answer:i})}
-function openAnswers(){opened=true;$("gameFeedback").textContent="¡RESPUESTAS ABIERTAS! Tienen tiempo para decidir.";socket.emit("openAnswers",{room:roomCode})}
+function openAnswers(){
+  if(!roomCode){$("gameFeedback").textContent="No hay una sala activa. Espera a que se genere el código.";return}
+  opened=false;
+  $("gameFeedback").textContent="Enviando la orden al servidor...";
+  socket.emit("openAnswers",{room:roomCode});
+}
 function reveal(){socket.emit("reveal",{room:roomCode})}
 function draw(){for(let i=0;i<3;i++){$("score"+i).textContent=scores[i];let el=$("contestant"+i);el.classList.toggle("focus",opened&&!revealed&&answers[i]===null)}}
 async function nextQuestion(){if(qI<questions.length-1){qI++;renderGame()}else finishGame()}
@@ -116,6 +121,14 @@ function showLeaderboard(rows){
 }
 function raceTick(){if(!raceEndAt)return;let left=Math.max(0,raceEndAt-Date.now());$("raceClock").textContent=`${String(Math.floor(left/60000)).padStart(2,"0")}:${String(Math.floor(left%60000/1000)).padStart(2,"0")}`;$("raceProgress").style.width=(100-left/300000*100)+"%";if(left===0)raceEndAt=0}
 socket.on("roomCreated",data=>{roomCode=data.room;$("roomDisplay").textContent=roomCode});
+socket.on("openAnswersAck",data=>{
+  if(data && data.ok){
+    $("gameFeedback").textContent="¡RESPUESTAS ABIERTAS! El servidor confirmó la orden.";
+  }else{
+    $("gameFeedback").textContent="NO SE PUDIERON ABRIR LAS RESPUESTAS: "+(data&&data.message?data.message:"No hubo confirmación del servidor.");
+  }
+});
+
 socket.on("joined",data=>{$("phoneMsg").textContent="¡Conectado como Equipo "+["Rosa","Azul","Dorado"][data.team]+"! Ya hay "+data.teamCount+" celular(es) en este equipo. Espera la ronda.";document.querySelectorAll("#pad button").forEach(b=>b.disabled=true);$("joinBtn").textContent="CONECTADO";$("joinBtn").disabled=true});
 socket.on("joinError",msg=>{$("phoneMsg").textContent=msg});
 socket.on("state",s=>{scores=s.scores||scores;answers=s.answers||answers;opened=!!s.open;revealed=!!s.revealed;if(mode){let team=+$("team").value;$("phoneMsg").textContent=!roomCode?"Ingresa el código de sala.":(s.open?(answers[team]!==null?"¡Respuesta registrada!":"¡Elige tu respuesta!"): "Esperando al presentador…");document.querySelectorAll("#pad button").forEach((b,i)=>b.disabled=!s.open||answers[team]!==null||revealed)}else{draw();if(s.raceWinner!==null&&s.raceWinner!==undefined&&!winSoundPlayed){winSoundPlayed=true;playVictory();$("stageQuestion").textContent="🏆 ¡"+["ROSA","AZUL","DORADO"][s.raceWinner]+" RESPONDIÓ PRIMERO! 🏆";$("gameFeedback").textContent="¡Equipo "+["Rosa","Azul","Dorado"][s.raceWinner]+" gana 100 puntos!"}if(s.revealed){$("gameExplain").textContent=questions[qI].why;$("gameExample").textContent="Respuesta correcta: "+questions[qI].o[questions[qI].a];$("gameFeedback").textContent="¡RESULTADOS REVELADOS! Solo el primer equipo correcto suma 100 puntos.";if(!loseSoundPlayed&&Math.max(...scores)>Math.min(...scores)){loseSoundPlayed=true;playLoser()}}}});
