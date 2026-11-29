@@ -91,7 +91,7 @@ function makeRaceQuestion(count) {
   return { prompt, answer, level: `Nivel ${level}` };
 }
 function publicLeaderboard() {
-  return leaderboard.slice().sort((a, b) => b.score - a.score || a.avgMs - b.avgMs || a.created - b.created).slice(0, 3);
+  return leaderboard.slice().sort((a, b) => b.score - a.score || a.avgMs - b.avgMs || a.created - b.created).slice(0, 10);
 }
 
 io.on("connection", socket => {
@@ -193,15 +193,20 @@ io.on("connection", socket => {
       name, grade, group, score: 0, start: Date.now(), count: 0,
       question: makeRaceQuestion(0), questionAt: Date.now(), timeTotal: 0, finished: false
     };
-    socket.emit("raceStarted", { remaining: 300000 });
+    socket.emit("raceStarted", { remaining: 180000 });
     socket.emit("raceQuestion", { prompt: socket.data.race.question.prompt, count: 0, level: socket.data.race.question.level });
-    socket.data.raceTimer = setTimeout(() => finishRace(socket), 300000);
+    socket.data.raceTimer = setTimeout(() => finishRace(socket), 180000);
   });
 
   socket.on("raceAnswer", ({ value }) => {
     const p = socket.data.race;
     if (!p || p.finished) return;
-    const correct = Number(value) === p.question.answer;
+    const submitted = Number(value);
+    if (!Number.isFinite(submitted) || !Number.isInteger(submitted)) {
+      socket.emit("raceAnswerResult", { correct: false, score: p.score });
+      return;
+    }
+    const correct = submitted === p.question.answer;
     if (correct) {
       p.timeTotal += Date.now() - p.questionAt;
       p.score++;
@@ -236,7 +241,7 @@ function finishRace(socket) {
   const p = socket.data.race;
   if (!p || p.finished) return;
   p.finished = true;
-  const elapsed = Math.min(300000, Date.now() - p.start);
+  const elapsed = Math.min(180000, Date.now() - p.start);
   const result = {
     name: p.name,
     grade: p.grade,
@@ -248,8 +253,10 @@ function finishRace(socket) {
   };
   leaderboard.push(result);
   saveLeaderboard();
-  socket.emit("raceFinished", { score: p.score, elapsed, grade: p.grade, group: p.group });
+  const sorted = leaderboard.slice().sort((a, b) => b.score - a.score || a.avgMs - b.avgMs || a.created - b.created);
+  result.rank = sorted.findIndex(item => item === result) + 1;
+  socket.emit("raceFinished", { score: p.score, elapsed, grade: p.grade, group: p.group, rank: result.rank, totalAttempts: leaderboard.length });
 }
 
 const port = process.env.PORT || 3000;
-server.listen(port, "0.0.0.0", () => console.log(`Math Show listo en puerto ${port}`));
+server.listen(port, "0.0.0.0", () => console.log(`MODO X listo en puerto ${port}`));

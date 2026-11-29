@@ -1,36 +1,20 @@
-MATH SHOW - INSTRUCCIONES
+MODO X — ARCHIVOS ACTUALIZADOS PARA EL REPOSITORIO EXISTENTE
 
-REQUISITOS
-- Python 3 instalado en la computadora.
-- Computadora y tres celulares conectados a la misma red Wi-Fi.
-- Proyector conectado a la computadora.
+Incluye: index.html, server.js y package.json.
 
-INICIO
-1. Descomprime la carpeta MathShow_Expo.
-2. Abre la carpeta.
-3. En la barra de direcciones del Explorador escribe cmd y presiona Enter.
-4. Ejecuta: py server.py
-   Si no funciona: python server.py
-5. En la computadora abre http://localhost:8000
-6. En los celulares abre la dirección que aparece en la ventana de Python, agregando /control.
-   Ejemplo: http://192.168.1.25:8000/control
-   Usa la dirección real que aparezca.
-7. Pulsa F11 para proyectar a pantalla completa.
+IMPORTANTE: en GitHub reemplaza únicamente index.html y server.js en la raíz del repositorio. Tu package.json actual ya es correcto; puedes conservarlo. NO borres ni reemplaces assets/, leaderboard.json ni package-lock.json.
 
-FLUJO DE LA EXPOSICIÓN
-1. Comenzar la clase express.
-2. Explicar los cinco temas y sus post-its.
-3. Resolver la pregunta de entrenamiento.
-4. Iniciar el concurso.
-5. En cada ronda, el presentador pulsa ABRIR RESPUESTAS.
-6. Cada celular elige una opción.
-7. Pulsa REVELAR Y SUMAR PUNTOS.
-8. Pulsa SIGUIENTE RONDA.
-9. Al final, pulsa VER RESULTADOS FINALES.
+Incluye portada MODO X, Miniclase, salas por equipos, Carrera Arcade, Text or Die matemático, Memorama y Reto Individual de 3 minutos. Cada minijuego tiene su propia selección de dificultad. La carrera usa botones táctiles y muestra un aviso para girar el teléfono a horizontal. Text or Die tiene ronda cronometrada y rival virtual.
 
-NOTAS
-- Los temas y preguntas están escritos en index.html, dentro de las listas lessons y questions.
-- La versión inicial usa arte vectorial SVG propio en assets/ y animaciones CSS.
-- La pantalla del concurso usa tres celulares (uno por equipo). Los alumnos del equipo conversan y el representante registra la respuesta.
-- Prueba la conexión en la misma red antes del evento. Algunas redes escolares aíslan los dispositivos.
-- No cierres server.py durante la exposición.
+La clasificación muestra Top 10 y conserva cada intento, incluso con cero respuestas correctas. Los minijuegos nuevos no modifican la clasificación individual.
+
+PUBLICAR:
+1. Abre el repositorio GitHub existente.
+2. En la raíz, reemplaza index.html por el de esta carpeta y guarda el cambio.
+3. Reemplaza server.js por el de esta carpeta y guarda el cambio.
+4. Conserva la carpeta assets/, leaderboard.json, package-lock.json y la configuración de Render.
+5. En Render, espera el despliegue automático del último commit.
+
+Render: conserva el disco persistente con Mount Path /var/data y la variable DATA_DIR=/var/data.
+
+NOTA DE PRUEBAS: se validará la sintaxis del servidor y del JavaScript integrado. Esto no sustituye una prueba real en Render con varios teléfonos.
