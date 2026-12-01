@@ -28,6 +28,25 @@ footer{text-align:center;color:#aaa5d7;padding:25px;font-size:.85rem}
 @media(orientation:portrait) and (max-width:900px){#raceGame .landscape-note{display:block}}@media(max-width:560px){.race-lanes{gap:5px}.race-lane{padding:5px}.race-answer{font-size:1rem;padding:9px 4px;min-height:68px}.race-car{font-size:1.5rem}}
 @media(max-width:760px){.leader-item{grid-template-columns:30px 1fr}.leader-item b{grid-column:2}.arcade-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.arcade-tile{min-height:145px}.portal{min-height:230px}.memory-grid{gap:6px}.memory-card{min-height:76px;font-size:.95rem;padding:8px}}
 @media(prefers-reduced-motion:reduce){body{animation:none}body:before{animation:none}*{scroll-behavior:auto!important;transition:none!important}}
+
+/* Juegos nuevos integrados: Tiro al Blanco y Tienda Express */
+.arcade-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.tile-target{background:linear-gradient(145deg,#ff9966,#ffd4b8)}
+.tile-shop{background:linear-gradient(145deg,#7bf1a8,#d8ffe6)}
+.target-arena{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;max-width:720px;margin:20px auto}
+.target-board{aspect-ratio:1/1;border-radius:50%;background:radial-gradient(circle,#ff3f3f 0 22%,#fff 23% 44%,#ff3f3f 45% 66%,#fff 67% 88%,#29232F 89%);border:5px solid #ffe34a;color:#111;font-size:1.45rem;font-weight:1000;box-shadow:0 8px 0 #181420;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .15s}
+.target-board:hover{transform:scale(1.07)}
+.target-board.hit{background:#22dccb!important;color:#10102d;transform:scale(.92);box-shadow:none}
+.target-board.miss{background:#555!important;color:#fff;opacity:.6}
+.shop-counter{background:#18162b;border:3px solid #7bf1a8;border-radius:20px;padding:18px;max-width:650px;margin:16px auto;text-align:left}
+.shop-ticket{background:#fffdf0;color:#29232F;font-family:monospace;padding:16px;border-radius:10px;border-top:6px dashed #29232F;border-bottom:6px dashed #29232F;margin-bottom:14px;font-size:1.05rem}
+.shop-ticket-row{display:flex;justify-content:space-between;margin:6px 0}
+.shop-pay-box{background:#29232F;color:#FFE34A;padding:12px;border-radius:12px;font-weight:900;text-align:center;font-size:1.15rem;margin-bottom:14px;border:1px solid #ffe34a55}
+.shop-inputs{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.shop-inputs label{display:block;font-size:.85rem;color:#7bf1a8;font-weight:900;margin-bottom:4px}
+.shop-inputs input{width:100%;background:#fff;color:#29232F}
+@media(max-width:560px){.target-arena{grid-template-columns:repeat(2,minmax(0,1fr));max-width:340px}.shop-inputs{grid-template-columns:1fr}}
+
 </style><script src="/socket.io/socket.io.js"></script></head><body>
 <div id="host">
 <header><div class="sub">ARCADE EDUCATIVA</div><h1 class="logo">MODO X</h1><div class="sub">ACTIVA TU MODO · SUPERA EL RETO</div><button id="soundToggle" onclick="toggleSound()">🔊 SONIDO: ACTIVADO</button></header>
@@ -38,6 +57,8 @@ footer{text-align:center;color:#aaa5d7;padding:25px;font-size:.85rem}
 <button class="arcade-tile tile-race" onclick="openDifficulty('raceGame')"><span class="emoji">🏎️</span><strong>CARRERA ARCADE</strong><small>Resuelve y acelera</small></button>
 <button class="arcade-tile tile-text" onclick="openDifficulty('textGame')"><span class="emoji">💀</span><strong>TEXT OR DIE</strong><small>Responde para subir tu torre</small></button>
 <button class="arcade-tile tile-memory" onclick="openDifficulty('memoryGame')"><span class="emoji">🧠</span><strong>MEMORAMA</strong><small>Encuentra las parejas</small></button>
+<button class="arcade-tile tile-target" onclick="openDifficulty('targetGame')"><span class="emoji">🎯</span><strong>TIRO AL BLANCO</strong><small>Dispara al resultado exacto</small></button>
+<button class="arcade-tile tile-shop" onclick="openDifficulty('shopGame')"><span class="emoji">🏪</span><strong>TIENDA EXPRESS</strong><small>Suma la cuenta y da el cambio</small></button>
 <button class="arcade-tile tile-challenge" onclick="location.href='/reto'"><span class="emoji">⚡</span><strong>RETO INDIVIDUAL</strong><small>Compite contra reloj</small></button>
 </div><div class="row"><button onclick="location.href='/resultados'">🏆 CLASIFICACIÓN</button></div>
 </section>
@@ -58,6 +79,47 @@ footer{text-align:center;color:#aaa5d7;padding:25px;font-size:.85rem}
 <section id="raceGame" class="game-panel hidden"><div class="eyebrow">🏎️ CARRERA ARCADE · ELIGE EL CARRIL CORRECTO</div><h2 id="raceMiniQuestion">¡Prepárate!</h2><p class="landscape-note">📱 Gira tu teléfono a horizontal para ver mejor los tres carriles.</p><p>Solo un carril tiene la respuesta correcta. ¡Cambia de carril para avanzar!</p><div class="race-track"><div class="race-lanes"><div class="race-lane" id="raceLane0"><div class="race-car" id="car0">🏎️</div><button class="race-answer" id="raceOpt0" onclick="answerRaceMini(0)">Carril 1</button></div><div class="race-lane" id="raceLane1"><div class="race-car" id="car1">🚙</div><button class="race-answer" id="raceOpt1" onclick="answerRaceMini(1)">Carril 2</button></div><div class="race-lane" id="raceLane2"><div class="race-car" id="car2">🚗</div><button class="race-answer" id="raceOpt2" onclick="answerRaceMini(2)">Carril 3</button></div></div></div><p id="raceMiniFeedback" class="feedback">Elige el carril que contiene el resultado correcto.</p><p>Avances: <b id="raceMiniScore">0</b></p><button onclick="goHome()">SALIR</button></section>
 <section id="textGame" class="game-panel hidden"><div class="eyebrow">💀 TEXT OR DIE · MODO MATEMÁTICO</div><h2 id="textQuestion">Resuelve para construir tu torre.</h2><p>Responde antes de que termine el tiempo. Cada acierto construye tu torre; los rivales también avanzan.</p><div class="row"><span class="meter">⏱️ <b id="textClock">45</b> s</span><span class="meter">🤖 Rival: <b id="rivalHeight">0</b> bloques</span></div><div style="font-size:2.2rem" id="towerBlocks">🧱</div><input id="textAnswer" inputmode="decimal" placeholder="Tu respuesta"><button id="textSubmit" onclick="answerTextMini()">RESPONDER</button><p id="textFeedback" class="feedback"></p><p>Altura: <b id="towerHeight">0</b> bloques</p><button onclick="goHome()">SALIR</button></section>
 <section id="memoryGame" class="game-panel hidden"><div class="eyebrow">🧠 MEMORAMA MATEMÁTICO</div><h2>Encuentra las parejas</h2><p>Une cada operación con su resultado.</p><div class="memory-grid" id="memoryGrid"></div><p id="memoryFeedback" class="feedback">Movimientos: 0</p><button onclick="startMemoryMini()">REINICIAR</button><button onclick="goHome()">SALIR</button></section>
+
+<!-- NUEVO JUEGO 1: TIRO AL BLANCO -->
+<section id="targetGame" class="game-panel hidden">
+  <div class="eyebrow">🎯 TIRO AL BLANCO MATEMÁTICO</div>
+  <h2 id="targetQuestion" style="font-size:2rem;color:#FFE34A">¡Apunta bien!</h2>
+  <p>Haz clic sobre la diana que tiene el resultado correcto antes de que se agote el tiempo.</p>
+  <div class="row">
+    <span class="meter">⏱️ <b id="targetClock">40</b> s</span>
+    <span class="meter">🎯 Aciertos: <b id="targetScore">0</b></span>
+  </div>
+  <div class="target-arena" id="targetArena"></div>
+  <p id="targetFeedback" class="feedback">¡Selecciona la diana correcta!</p>
+  <button onclick="goHome()">SALIR</button>
+</section>
+
+<!-- NUEVO JUEGO 2: TIENDA EXPRESS -->
+<section id="shopGame" class="game-panel hidden">
+  <div class="eyebrow">🏪 TIENDA EXPRESS · CAJA REGISTRADORA</div>
+  <h2>Calcula el total y entrega el cambio exacto</h2>
+  <div class="row"><span class="meter">💰 Clientes atendidos: <b id="shopScore">0</b></span></div>
+  <div class="shop-counter">
+    <div class="shop-ticket" id="shopTicket"></div>
+    <div class="shop-pay-box" id="shopPayment"></div>
+    <div class="shop-inputs">
+      <div>
+        <label for="shopTotalInput">1. TOTAL A COBRAR ($)</label>
+        <input id="shopTotalInput" type="number" inputmode="numeric" placeholder="Ej. 45">
+      </div>
+      <div>
+        <label for="shopChangeInput">2. CAMBIO A ENTREGAR ($)</label>
+        <input id="shopChangeInput" type="number" inputmode="numeric" placeholder="Ej. 5">
+      </div>
+    </div>
+    <div class="row">
+      <button id="shopSubmitBtn" onclick="checkShopOrder()">COBRAR Y DAR CAMBIO</button>
+    </div>
+  </div>
+  <p id="shopFeedback" class="feedback">Suma los artículos y resta lo que paga el cliente.</p>
+  <button onclick="goHome()">SALIR</button>
+</section>
+
 <section id="finish" class="hero hidden"><h2>🏆 ¡TENEMOS GANADORES! 🏆</h2><h1 id="winner"></h1><p id="finalScores"></p><button onclick="location.reload()">VOLVER A JUGAR</button></section>
 <section id="race" class="hero hidden"><h2>⚡ RETO MATEMÁTICO · 3 MINUTOS</h2><p id="raceIntroText">Escribe un apodo, grado y grupo. Resuelve tantos problemas como puedas; cada respuesta correcta te dará otro problema y la dificultad aumentará gradualmente. Al terminar, aparecerás en la clasificación.</p><div id="raceJoinForm"><input id="raceName" maxlength="24" placeholder="Apodo" style="padding:12px;border-radius:10px"><select id="raceGrade"><option value="1°">1°</option><option value="2°">2°</option><option value="3°">3°</option><option value="4°">4°</option><option value="5°">5°</option><option value="6°">6°</option><option value="Otro">Otro</option></select><input id="raceGroup" maxlength="12" placeholder="Grupo (ej. A)" style="padding:12px;border-radius:10px"><button onclick="startRace()">EMPEZAR MIS 3 MINUTOS</button></div><div id="racePlay" class="hidden"><div class="meter" id="raceClock">03:00</div><div class="progress"><span id="raceProgress"></span></div><p id="racePace" class="eyebrow"></p><h2 id="raceQuestion" class="title"></h2><input id="raceAnswer" type="number" inputmode="numeric" placeholder="Tu respuesta" style="padding:14px;border-radius:12px;font-size:1.3rem"><button onclick="submitRaceAnswer()">RESPONDER</button><p id="raceFeedback" class="feedback"></p><p>Correctas: <b id="raceScore">0</b></p></div><div id="raceDone" class="hidden"><h2>¡Tiempo!</h2><p id="raceSummary"></p><button onclick="location.href='/resultados'">VER CLASIFICACIÓN</button></div></section>
 <section id="leaderboard" class="hero hidden"><div class="eyebrow">RETO INDIVIDUAL · 3 MINUTOS</div><h2 class="title" style="font-size:clamp(1.8rem,5vw,3.2rem)">🏆 MÁS ÁGILES DEL CETIS 80 🏆</h2><p>Los 10 mejores resultados del reto individual de tres minutos.</p><div id="leaderRows" class="podium-board"></div><div id="leaderExtra" class="leader-extra"></div><p id="leaderNote" class="explain">El podio se actualiza con los resultados guardados.</p><div class="row"><button onclick="socket.emit('getLeaderboard')">ACTUALIZAR TOP 10</button><button onclick="location.href='/'">VOLVER AL INICIO</button></div></section>
@@ -97,7 +159,7 @@ const path=location.pathname,mode=path==="/control",raceMode=path==="/reto",lead
 let roomCode="";
 const $=id=>document.getElementById(id);
 if(mode){$("host").classList.add("hidden");$("phone").classList.remove("hidden");["A","B","C","D","E"].forEach((v,i)=>{let b=document.createElement("button");b.textContent=v;b.onclick=()=>send(i);b.disabled=true;$("pad").appendChild(b)})}
-function show(id){["welcome","lesson","practice","game","finish","race","leaderboard","difficulty","raceGame","textGame","memoryGame"].forEach(x=>$(x).classList.add("hidden"));$(id).classList.remove("hidden")}
+function show(id){["welcome","lesson","practice","game","finish","race","leaderboard","difficulty","raceGame","textGame","memoryGame","targetGame","shopGame"].forEach(x=>$(x).classList.add("hidden"));$(id).classList.remove("hidden")}
 function beginLesson(){startMusic();$("roomBanner").style.display="block";show("lesson");renderLesson()}
 function renderLesson(){$("lessonCount").textContent=`CLASE EXPRESS · ${lessonI+1} DE ${lessons.length}`;$("lessonTitle").textContent=lessons[lessonI].title;$("lessonText").textContent=lessons[lessonI].text;$("lessonExample").textContent=lessons[lessonI].example;$("lessonTip").textContent=lessons[lessonI].tip}
 function nextLesson(){if(lessonI<lessons.length-1){lessonI++;renderLesson()}else startPractice()}
@@ -178,16 +240,43 @@ socket.on("raceFinished",data=>{stopMusic();if(raceTimer)clearInterval(raceTimer
 socket.on("leaderboard",showLeaderboard);
 $("textAnswer").addEventListener("keydown",e=>{if(e.key==="Enter")answerTextMini()});
 $("raceAnswer").addEventListener("keydown",e=>{if(e.key==="Enter")submitRaceAnswer()});
+$("shopChangeInput").addEventListener("keydown",e=>{if(e.key==="Enter")checkShopOrder()});
 
 
 // MODO X: minijuegos independientes con tres dificultades.
 let miniKind="",miniLevel=1,miniQuestion=null,miniScore=0,miniTower=0,miniMoves=0,miniFirst=null,miniLock=false,miniPairs=0,textTimer=null,rivalTimer=null,textSeconds=45,rivalTower=0,textEnded=false;
-function stopTextTimers(){if(textTimer)clearInterval(textTimer);if(rivalTimer)clearInterval(rivalTimer);textTimer=null;rivalTimer=null}
+let targetTimer=null,targetSeconds=40,targetEnded=false,shopOrder=null,targetNextTimeout=null,shopNextTimeout=null;
+function stopTextTimers(){
+  if(textTimer)clearInterval(textTimer);
+  if(rivalTimer)clearInterval(rivalTimer);
+  if(targetTimer)clearInterval(targetTimer);
+  if(targetNextTimeout)clearTimeout(targetNextTimeout);
+  if(shopNextTimeout)clearTimeout(shopNextTimeout);
+  textTimer=null;rivalTimer=null;targetTimer=null;targetNextTimeout=null;shopNextTimeout=null;
+}
 function goHome(){stopMusic();stopTextTimers();$("roomBanner").style.display="none";show("welcome")}
-function openDifficulty(kind){miniKind=kind;$("difficultyCaption").textContent=({raceGame:"Carrera: responde para adelantar a los rivales.",textGame:"Text or Die: cada respuesta correcta construye tu torre.",memoryGame:"Memorama: empareja operaciones con resultados."})[kind];show("difficulty")}
+function openDifficulty(kind){
+  miniKind=kind;
+  $("difficultyCaption").textContent=({
+    raceGame:"Carrera: responde para adelantar a los rivales.",
+    textGame:"Text or Die: cada respuesta correcta construye tu torre.",
+    memoryGame:"Memorama: empareja operaciones con resultados.",
+    targetGame:"Tiro al Blanco: dispara a la diana con el resultado correcto.",
+    shopGame:"Tienda Express: suma los productos y calcula el cambio."
+  })[kind];
+  show("difficulty");
+}
 function miniMakeQuestion(level){let a,b,ans,q,topic;const topics=["Aritmética","Fracciones","Jerarquía de operaciones","Ecuaciones lineales","Números con signo"];topic=topics[Math.floor(Math.random()*topics.length)];if(topic==="Aritmética"){a=randomInt(2,level===1?15:level===2?40:100);b=randomInt(2,level===1?12:level===2?30:80);let op=["+","−","×"][randomInt(0,2)];ans=op==="+"?a+b:op==="−"?a-b:a*b;q=`${a} ${op} ${b} = ?`}else if(topic==="Fracciones"){let n=randomInt(1,level+2),d=randomInt(2,level===1?5:level===2?8:12);ans=n*d;q=`¿Cuánto es ${n}/${d} de ${d*2}?`;ans=n*2}else if(topic==="Jerarquía de operaciones"){a=randomInt(2,8);b=randomInt(2,8);let c=randomInt(1,10);ans=a+b*c;q=`${a} + ${b} × ${c} = ?`}else if(topic==="Ecuaciones lineales"){let x=randomInt(1,level===1?8:level===2?15:25),m=randomInt(2,level===1?4:level===2?7:10),c=randomInt(1,12);ans=x;q=`${m}x + ${c} = ${m*x+c}. ¿x?`}else{a=randomInt(-15*level,15*level);b=randomInt(-12*level,12*level);ans=a+b;q=`(${a}) + (${b}) = ?`}return {q,ans,topic}}
-function startMiniGame(level){miniLevel=level;miniScore=0;miniTower=0;miniMoves=0;if(miniKind==="raceGame"){show("raceGame");nextRaceMini()}else if(miniKind==="textGame"){show("textGame");startTextMini()}else{show("memoryGame");startMemoryMini()}}
-function makeOptions(answer){let set=new Set([answer]);while(set.size<3)set.add(answer+randomInt(-8,8)+(answer===0?1:0));return [...set].sort(()=>Math.random()-.5)}
+function startMiniGame(level){
+  stopTextTimers();
+  miniLevel=level;miniScore=0;miniTower=0;miniMoves=0;
+  if(miniKind==="raceGame"){show("raceGame");nextRaceMini()}
+  else if(miniKind==="textGame"){show("textGame");startTextMini()}
+  else if(miniKind==="memoryGame"){show("memoryGame");startMemoryMini()}
+  else if(miniKind==="targetGame"){show("targetGame");startTargetMini()}
+  else if(miniKind==="shopGame"){show("shopGame");startShopMini()}
+}
+function makeOptions(answer,count=3){let set=new Set([answer]);while(set.size<count)set.add(answer+randomInt(-9,9)+(answer===0?1:0));return [...set].sort(()=>Math.random()-.5)}
 function nextRaceMini(){
  miniQuestion=miniMakeQuestion(miniLevel);$("raceMiniQuestion").textContent=miniQuestion.q;
  const opts=makeOptions(miniQuestion.ans);miniQuestion.opts=opts;miniQuestion.answered=false;
@@ -209,4 +298,122 @@ function nextTextMini(){miniQuestion=miniMakeQuestion(miniLevel);$("textQuestion
 function answerTextMini(){if(textEnded)return;let v=Number($("textAnswer").value);if($("textAnswer").value==="")return;if(v===miniQuestion.ans){miniTower++;$("towerHeight").textContent=miniTower;$("towerBlocks").textContent="🧱".repeat(Math.min(miniTower,15));$("textFeedback").textContent="¡Correcto! Tu torre creció.";tone(880,.13)}else{$("textFeedback").textContent="Inténtalo otra vez. Revisa tus operaciones.";playWrong()}nextTextMini()}
 function startMemoryMini(){miniMoves=0;miniFirst=null;miniLock=false;miniPairs=0;let pairs=[{a:"1/2 + 1/2",b:"1"},{a:"3 × 4",b:"12"},{a:"8 − 3",b:"5"},{a:"2 + 3 × 2",b:"8"}];if(miniLevel>=2)pairs.push({a:"x + 4 = 9",b:"5"});if(miniLevel>=3)pairs.push({a:"3/4 + 1/4",b:"1"});let cards=pairs.flatMap((p,i)=>[{id:i,text:p.a,pair:i},{id:i,text:p.b,pair:i}]).sort(()=>Math.random()-.5);let grid=$("memoryGrid");grid.innerHTML="";cards.forEach((c,i)=>{let b=document.createElement("button");b.className="memory-card";b.textContent="?";b.dataset.pair=c.pair;b.dataset.text=c.text;b.dataset.index=i;b.onclick=()=>flipMemory(b);grid.appendChild(b)});$("memoryFeedback").textContent=`Movimientos: 0 · Parejas: 0/${pairs.length}`}
 function flipMemory(btn){if(miniLock||btn.classList.contains("matched")||btn===miniFirst||btn.textContent!=="?")return;btn.textContent=btn.dataset.text;if(!miniFirst){miniFirst=btn;return}miniMoves++;let first=miniFirst;miniFirst=null;if(first.dataset.pair===btn.dataset.pair){first.classList.add("matched");btn.classList.add("matched");miniPairs++;tone(790,.1);let total=$("memoryGrid").children.length/2;$("memoryFeedback").textContent=`Movimientos: ${miniMoves} · Parejas: ${miniPairs}/${total}`;if(miniPairs===total)$("memoryFeedback").textContent+= " · ¡Completado!"}else{miniLock=true;setTimeout(()=>{first.textContent="?";btn.textContent="?";miniLock=false},750);$("memoryFeedback").textContent=`Movimientos: ${miniMoves} · Sigue buscando`}}
+
+// --- NUEVO: TIRO AL BLANCO ---
+function startTargetMini(){
+  stopTextTimers();
+  miniScore=0;targetSeconds=40;targetEnded=false;
+  $("targetScore").textContent="0";$("targetClock").textContent=targetSeconds;
+  nextTargetRound();
+  targetTimer=setInterval(()=>{
+    targetSeconds--;
+    $("targetClock").textContent=targetSeconds;
+    if(targetSeconds<=0){
+      targetEnded=true;
+      stopTextTimers();
+      $("targetQuestion").textContent="¡TIEMPO TERMINADO!";
+      $("targetArena").innerHTML="";
+      $("targetFeedback").textContent=`¡Excelente puntería! Lograste ${miniScore} disparos acertados.`;
+      playVictory();
+    }
+  },1000);
+}
+function nextTargetRound(){
+  if(targetEnded)return;
+  miniQuestion=miniMakeQuestion(miniLevel);
+  $("targetQuestion").textContent=miniQuestion.q;
+  const opts=makeOptions(miniQuestion.ans,4);
+  const arena=$("targetArena");
+  arena.innerHTML="";
+  opts.forEach(val=>{
+    const btn=document.createElement("button");
+    btn.className="target-board";
+    btn.textContent=val;
+    btn.onclick=()=>{
+      if(targetEnded)return;
+      if(val===miniQuestion.ans){
+        arena.querySelectorAll("button").forEach(option=>option.disabled=true);
+        btn.classList.add("hit");
+        miniScore++;
+        $("targetScore").textContent=miniScore;
+        $("targetFeedback").textContent="🎯 ¡DIANA! Disparo perfecto.";
+        tone(950,.11);
+        if(targetNextTimeout)clearTimeout(targetNextTimeout);
+        targetNextTimeout=setTimeout(()=>{
+          targetNextTimeout=null;
+          nextTargetRound();
+        },350);
+      }else{
+        btn.classList.add("miss");
+        btn.disabled=true;
+        $("targetFeedback").textContent="❌ Fallaste el tiro, ¡intenta con otra diana!";
+        playWrong();
+      }
+    };
+    arena.appendChild(btn);
+  });
+}
+
+// --- NUEVO: TIENDA EXPRESS ---
+const shopCatalog=[
+  {name:"🍎 Manzana",base:8},{name:"🥛 Leche",base:24},{name:"🍞 Pan dulce",base:12},
+  {name:"🧃 Jugo",base:15},{name:"🧀 Queso",base:35},{name:"🍫 Chocolate",base:18},
+  {name:"🥚 Cartera huevo",base:42},{name:"🍪 Galletas",base:16}
+];
+function startShopMini(){
+  stopTextTimers();
+  miniScore=0;
+  $("shopScore").textContent="0";
+  nextShopCustomer();
+}
+function nextShopCustomer(){
+  const itemCount=miniLevel===1?2:miniLevel===2?3:4;
+  let ticketHTML="<strong>🧾 TICKET DE COMPRA</strong><hr style='border:1px dashed #999'>";
+  let total=0;
+  for(let i=0;i<itemCount;i++){
+    const prod=shopCatalog[randomInt(0,shopCatalog.length-1)];
+    const qty=miniLevel===3?randomInt(1,3):1;
+    const sub=prod.base*qty;
+    total+=sub;
+    ticketHTML+=`<div class="shop-ticket-row"><span>${qty}x ${prod.name}</span><span>$${sub}</span></div>`;
+  }
+  const bills=[50,100,200,500];
+  const paid=bills.find(b=>b>total) || (Math.ceil(total/100)*100+50);
+  shopOrder={total,paid,change:paid-total};
+  $("shopTicket").innerHTML=ticketHTML;
+  $("shopPayment").textContent=`💵 El cliente paga con: $${paid}`;
+  $("shopTotalInput").value="";
+  $("shopChangeInput").value="";
+  $("shopFeedback").textContent="Calcula cuánto debe pagar y cuánto le sobra.";
+  $("shopTotalInput").focus();
+}
+function checkShopOrder(){
+  if(!shopOrder)return;
+  const totalText=$("shopTotalInput").value;
+  const changeText=$("shopChangeInput").value;
+  const userTotal=Number(totalText);
+  const userChange=Number(changeText);
+  if(totalText===""||changeText===""){
+    $("shopFeedback").textContent="⚠️ Llena ambos campos (Total y Cambio) antes de cobrar.";
+    return;
+  }
+  if(userTotal===shopOrder.total && userChange===shopOrder.change){
+    miniScore++;
+    $("shopScore").textContent=miniScore;
+    $("shopFeedback").textContent="✅ ¡Cuenta exacta! Cliente satisfecho. Pasando al siguiente...";
+    tone(880,.14);
+    if(shopNextTimeout)clearTimeout(shopNextTimeout);
+    shopNextTimeout=setTimeout(()=>{
+      shopNextTimeout=null;
+      nextShopCustomer();
+    },1100);
+  }else if(userTotal!==shopOrder.total){
+    $("shopFeedback").textContent="❌ El total a cobrar no coincide. Vuelve a sumar los productos del ticket.";
+    playWrong();
+  }else{
+    $("shopFeedback").textContent=`❌ El total ($${shopOrder.total}) está bien, pero el cambio de $${shopOrder.paid} es incorrecto.`;
+    playWrong();
+  }
+}
+
 </script></body></html>
