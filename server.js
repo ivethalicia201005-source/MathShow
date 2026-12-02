@@ -13,10 +13,12 @@ const rooms = new Map();
 // y la variable DATA_DIR=/var/data.
 const dataDir = process.env.DATA_DIR || __dirname;
 const leaderboardFile = path.join(dataDir, "leaderboard.json");
+
 let leaderboard = [];
 
 try {
   fs.mkdirSync(dataDir, { recursive: true });
+
   if (fs.existsSync(leaderboardFile)) {
     const saved = JSON.parse(fs.readFileSync(leaderboardFile, "utf8"));
     if (Array.isArray(saved)) leaderboard = saved;
@@ -71,6 +73,7 @@ for (const old of leaderboard) {
       elapsed: Number(old.elapsed) || 180000,
       created: Number(old.created) || Date.now()
     });
+
     migratedLegacy = true;
   }
 }
@@ -150,7 +153,6 @@ app.get("/api/game-results", (req, res) => {
 
 app.post("/api/game-results", (req, res) => {
   const body = req.body || {};
-
   const game = String(body.game || "");
   const name = String(body.name || "").trim().slice(0, 24);
   const grade = String(body.grade || "").trim().slice(0, 24);
@@ -356,7 +358,6 @@ io.on("connection", socket => {
     }
 
     r.teams[team].add(socket.id);
-
     socket.join(code);
     socket.data.room = code;
     socket.data.team = team;
@@ -476,7 +477,7 @@ io.on("connection", socket => {
     sendState(String(room));
   });
 
-  // Cálculo contra Tiempo: duración de 3 minutos.
+  // Cálculo contra Tiempo: duración oficial de 3 minutos.
   socket.on("raceStart", participant => {
     const name = String(participant?.name || "").trim().slice(0, 24);
     const grade = String(participant?.grade || "").trim().slice(0, 8);
@@ -489,22 +490,28 @@ io.on("connection", socket => {
 
     if (socket.data.raceTimer) {
       clearTimeout(socket.data.raceTimer);
+      socket.data.raceTimer = null;
     }
+
+    const start = Date.now();
 
     socket.data.race = {
       name,
       grade,
       group,
       score: 0,
-      start: Date.now(),
+      start,
+      endAt: start + 180000,
       count: 0,
       question: makeRaceQuestion(0),
-      questionAt: Date.now(),
+      questionAt: start,
       timeTotal: 0,
       finished: false
     };
 
-    socket.emit("raceStarted", { remaining: 180000 });
+    socket.emit("raceStarted", {
+      remaining: 180000
+    });
 
     socket.emit("raceQuestion", {
       prompt: socket.data.race.question.prompt,
@@ -512,16 +519,22 @@ io.on("connection", socket => {
       level: socket.data.race.question.level
     });
 
-    socket.data.raceTimer = setTimeout(
-      () => finishRace(socket),
-      180000
-    );
+    socket.data.raceTimer = setTimeout(() => {
+      finishRace(socket);
+    }, 180000);
   });
 
-  socket.on("raceAnswer", ({ value }) => {
+  // Respuestas de Cálculo contra Tiempo.
+  socket.on("raceAnswer", ({ value } = {}) => {
     const p = socket.data.race;
 
     if (!p || p.finished) return;
+
+    // No aceptar respuestas después del límite de tiempo.
+    if (Date.now() >= p.endAt) {
+      finishRace(socket);
+      return;
+    }
 
     const correct = Number(value) === p.question.answer;
 
@@ -529,6 +542,7 @@ io.on("connection", socket => {
       p.timeTotal += Date.now() - p.questionAt;
       p.score++;
       p.count++;
+
       p.question = makeRaceQuestion(p.count);
       p.questionAt = Date.now();
     }
@@ -554,6 +568,7 @@ io.on("connection", socket => {
   socket.on("disconnect", () => {
     if (socket.data.raceTimer) {
       clearTimeout(socket.data.raceTimer);
+      socket.data.raceTimer = null;
     }
 
     const code = socket.data.room;
@@ -593,6 +608,12 @@ function finishRace(socket) {
 
   p.finished = true;
 
+  // Detener el temporizador para evitar finalizaciones duplicadas.
+  if (socket.data.raceTimer) {
+    clearTimeout(socket.data.raceTimer);
+    socket.data.raceTimer = null;
+  }
+
   const elapsed = Math.min(180000, Date.now() - p.start);
 
   const result = {
@@ -610,7 +631,7 @@ function finishRace(socket) {
   leaderboard.push(result);
   saveLeaderboard();
 
-  gameResults.push({
+  const gameResult = {
     game: "calculo",
     name: p.name,
     grade: p.grade,
@@ -618,8 +639,9 @@ function finishRace(socket) {
     score: p.score,
     elapsed,
     created: Date.now()
-  });
+  };
 
+  gameResults.push(gameResult);
   saveGameResults();
 
   const sorted = sortResults(
@@ -627,7 +649,7 @@ function finishRace(socket) {
   );
 
   const rank = sorted.findIndex(r =>
-    r.created === gameResults[gameResults.length - 1].created &&
+    r.created === gameResult.created &&
     r.name === p.name
   ) + 1;
 
@@ -644,5 +666,5 @@ function finishRace(socket) {
 const port = process.env.PORT || 3000;
 
 server.listen(port, "0.0.0.0", () => {
-  console.log(`Math Show listo en puerto ${port}`);
+  console.log(`MODO X listo en puerto ${port}`);
 });
