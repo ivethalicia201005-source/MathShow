@@ -255,65 +255,45 @@ function sendState(code) {
 
 function makeRaceQuestion(count) {
   const level = Math.min(3, 1 + Math.floor(count / 5));
-
+  const max = level === 1 ? 7 : 10;
+  const kind = Math.floor(Math.random() * max);
   let a, b, answer, prompt;
 
-  const kind = Math.floor(
-    Math.random() * (level === 1 ? 4 : level === 2 ? 5 : 6)
-  );
-
   if (kind === 0) {
-    a = 2 + Math.floor(Math.random() * (level * 20));
+    a = 5 + Math.floor(Math.random() * (level * 25));
     b = 2 + Math.floor(Math.random() * (level * 12));
-
     const op = ["+", "−", "×", "÷"][count % 4];
-
     if (op === "÷") a = b * (2 + Math.floor(Math.random() * 10));
-
-    answer =
-      op === "+" ? a + b :
-      op === "−" ? a - b :
-      op === "×" ? a * b :
-      a / b;
-
+    answer = op === "+" ? a + b : op === "−" ? a - b : op === "×" ? a * b : a / b;
     prompt = `¿Cuánto es ${a} ${op} ${b}?`;
-
   } else if (kind === 1) {
     const d = 2 + Math.floor(Math.random() * (level * 3));
     const n = 1 + Math.floor(Math.random() * (d - 1));
     const k = 2 + Math.floor(Math.random() * 8);
-
     answer = n * k;
     prompt = `¿Cuánto es ${n}/${d} de ${d * k}?`;
-
   } else if (kind === 2) {
-    a = 2 + Math.floor(Math.random() * 8);
-    b = 2 + Math.floor(Math.random() * 8);
+    a = 2 + Math.floor(Math.random() * 10); b = 2 + Math.floor(Math.random() * 10);
     const c = 1 + Math.floor(Math.random() * 10);
-
-    answer = a + b * c;
-    prompt = `Resuelve: ${a} + ${b} × ${c}`;
-
+    answer = a + b * c; prompt = `Resuelve: ${a} + ${b} × ${c}`;
   } else if (kind === 3) {
-    a = 2 + Math.floor(Math.random() * 9);
-
-    answer = a * a;
-    prompt = `¿Cuánto es ${a}²?`;
-
+    a = 2 + Math.floor(Math.random() * 10); answer = a * a; prompt = `¿Cuánto es ${a}²?`;
   } else if (kind === 4) {
-    a = 2 + Math.floor(Math.random() * 12);
-
-    answer = a;
-    prompt = `¿Cuánto es √${a * a}?`;
-
+    a = 2 + Math.floor(Math.random() * 14); answer = a; prompt = `¿Cuánto es √${a * a}?`;
+  } else if (kind === 5) {
+    a = (1 + Math.floor(Math.random() * 20)) * 10;
+    const pct = [10, 20, 25, 50][Math.floor(Math.random() * 4)];
+    answer = a * pct / 100; prompt = `¿Cuánto es el ${pct}% de ${a}?`;
+  } else if (kind === 6) {
+    a = 1 + Math.floor(Math.random() * 9); b = 1 + Math.floor(Math.random() * 9);
+    answer = Number((a / 10 + b / 10).toFixed(1)); prompt = `${(a / 10).toFixed(1)} + ${(b / 10).toFixed(1)} = ?`;
+  } else if (kind === 7) {
+    a = 2 + Math.floor(Math.random() * 15); b = 2 + Math.floor(Math.random() * 15);
+    answer = a - b; prompt = `${a} − ${b} = ? (considera el signo)`;
   } else {
-    a = 2 + Math.floor(Math.random() * 12);
-    b = 2 + Math.floor(Math.random() * 12);
-
-    answer = a * b;
-    prompt = `¿Cuánto es ${a} × ${b}?`;
+    a = 2 + Math.floor(Math.random() * 9); b = 2 + Math.floor(Math.random() * 9);
+    answer = -(a * b); prompt = `${a} × (−${b}) = ?`;
   }
-
   return { prompt, answer, level: `Nivel ${level}` };
 }
 
